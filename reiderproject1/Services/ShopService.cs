@@ -10,21 +10,27 @@ public class ShopService
         new Product(1, "Burger", 8.50, "Fast Food"),
         new Product(2, "Pizza", 12.00, "Fast Food"),
         new Product(3, "Hot Dog", 6.00, "Fast Food"),
+        new Product(3, "Shawarma", 12.00, "Fast Food"),
 
         new Product(4, "White Bread", 2.00, "Bakery"),
-        new Product(5, "Croissant", 3.50, "Bakery"),
+        new Product(5, "Black Bread", 2.50, "Bakery"),
+        new Product(6, "Croissant", 3.50, "Bakery"),
 
         new Product(6, "Water", 1.00, "Drinks"),
         new Product(7, "Juice", 3.00, "Drinks"),
+        new Product(8, "Coca-Cola", 2.50, "Drinks"),
 
         new Product(8, "Apple", 1.50, "Fruits"),
         new Product(9, "Banana", 2.00, "Fruits"),
+        new Product(9, "Carrot", 1.50, "Fruits"),
 
         new Product(10, "Chocolate", 4.00, "Sweets"),
         new Product(11, "Candy", 2.50, "Sweets"),
+        new Product(11, "Ice cream", 2.50, "Sweets"),
 
         new Product(12, "Milk", 3.00, "Dairy"),
-        new Product(13, "Cheese", 7.00, "Dairy")
+        new Product(13, "Cheese", 7.00, "Dairy"),
+        new Product(13, "Yogort", 5.00, "Dairy")
     };
 
     public void ShowCategories()

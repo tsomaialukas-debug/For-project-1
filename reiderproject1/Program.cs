@@ -2,8 +2,6 @@
 
 using reiderproject1.Services;
 using Spectre.Console;
-using System;
-using System.Linq;
 
 class Program
 {
@@ -38,10 +36,15 @@ class Program
                         break;
 
                     case "More Information":
-                        Console.WriteLine("Welcome to our online shop!");
+                        if (ShowMoreInformation())
+                        {
+                            SayGoodbye();
+                            return;
+                        }
                         break;
 
                     case "Exit":
+                        SayGoodbye();
                         return;
                 }
             }
@@ -69,7 +72,11 @@ class Program
                         break;
 
                     case "More Information":
-                        Console.WriteLine("Welcome to our online shop!");
+                        if (ShowMoreInformation())
+                        {
+                            SayGoodbye();
+                            return;
+                        }
                         break;
 
                     case "Log Out":
@@ -77,6 +84,7 @@ class Program
                         break;
 
                     case "Exit":
+                        SayGoodbye();
                         return;
                 }
             }
@@ -94,7 +102,10 @@ class Program
         string category = AnsiConsole.Prompt(
             new SelectionPrompt<string>()
                 .Title("Select a category")
-                .AddChoices(categories));
+                .AddChoices(categories.Append("Back")));
+
+        if (category == "Back")
+            return;
 
         var products = shop.Products
             .Where(product => product.Category == category)
@@ -135,5 +146,30 @@ class Program
         Console.WriteLine($"Name: {account.CurrentUser.FullName}");
         Console.WriteLine($"Email: {account.CurrentUser.Email}");
         Console.WriteLine($"Cart items: {account.CurrentUser.Cart.Sum(item => item.Quantity)}");
+    }
+
+    static bool ShowMoreInformation()
+    {
+        Console.Clear();
+        AnsiConsole.MarkupLine("[bold yellow]MORE INFORMATION[/]");
+        AnsiConsole.MarkupLine("[bold]Where are we?[/]");
+        AnsiConsole.MarkupLine("Country: Georgia");
+        AnsiConsole.MarkupLine("City: Tbilisi");
+        AnsiConsole.MarkupLine("Street: Rustaveli Avenue");
+        AnsiConsole.MarkupLine("Road: 12");
+        AnsiConsole.WriteLine();
+
+        string choice = AnsiConsole.Prompt(
+            new SelectionPrompt<string>()
+                .Title("Choose an option")
+                .AddChoices("Back", "Exit"));
+
+        Console.Clear();
+        return choice == "Exit";
+    }
+
+    static void SayGoodbye()
+    {
+        Console.WriteLine("Bye and have a great day!");
     }
 }
