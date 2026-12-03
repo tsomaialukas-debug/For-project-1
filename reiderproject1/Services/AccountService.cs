@@ -86,49 +86,87 @@ public class AccountService
     // SIGN UP
     public void SignUp()
     {
-        Console.Write("Full name: ");
-        string fullName = Console.ReadLine() ?? "";
-
-        Console.Write("Email: ");
-        string email = Console.ReadLine() ?? "";
-
-        Console.Write("Password: ");
-        string password = ReadPassword();
-
-        if (string.IsNullOrWhiteSpace(fullName) ||
-            string.IsNullOrWhiteSpace(email) ||
-            string.IsNullOrWhiteSpace(password))
+        while (true)
         {
-            Console.WriteLine("All fields are required!");
+            Console.Clear();
+            Console.WriteLine("WARNING:");
+            Console.WriteLine("- Name should have a minimum of 4 characters.");
+            Console.WriteLine("- Password should have a minimum of 4 characters.");
+            Console.WriteLine("- Email must contain the @ symbol.\n");
+
+            Console.Write("Full name: ");
+            string fullName = Console.ReadLine() ?? "";
+
+            Console.Write("Email: ");
+            string email = Console.ReadLine() ?? "";
+
+            Console.Write("Password: ");
+            string password = ReadPassword();
+
+            if (string.IsNullOrWhiteSpace(fullName))
+            {
+                Console.WriteLine("Error: name is required.");
+                continue;
+            }
+
+            if (fullName.Trim().Length < 4)
+            {
+                Console.WriteLine("Error: name must contain at least 4 characters.");
+                continue;
+            }
+
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                Console.WriteLine("Error: email is required.");
+                continue;
+            }
+
+            if (!email.Contains('@'))
+            {
+                Console.WriteLine("Error: email must contain @.");
+                continue;
+            }
+
+            if (string.IsNullOrWhiteSpace(password))
+            {
+                Console.WriteLine("Error: password is required.");
+                continue;
+            }
+
+            if (password.Length < 4)
+            {
+                Console.WriteLine("Error: password must contain at least 4 characters.");
+                continue;
+            }
+
+            if (Users.Any(u =>
+                u.Email.Equals(email, StringComparison.OrdinalIgnoreCase)))
+            {
+                Console.WriteLine("Error: this email is already registered.");
+                continue;
+            }
+
+            byte[] salt = RandomNumberGenerator.GetBytes(16);
+
+            string hash = HashPassword(password, salt);
+
+            User user = new User
+            {
+                FullName = fullName,
+                Email = email,
+                PasswordHash = hash,
+                PasswordSalt = Convert.ToBase64String(salt)
+            };
+
+            Users.Add(user);
+            SaveUsers();
+
+            Console.WriteLine("\nAccount created successfully!");
+            Console.WriteLine("Now please log in.\n");
+
+            Login();
             return;
         }
-
-        if (Users.Any(u =>
-            u.Email.Equals(email, StringComparison.OrdinalIgnoreCase)))
-        {
-            Console.WriteLine("This email is already registered!");
-            return;
-        }
-
-        byte[] salt = RandomNumberGenerator.GetBytes(16);
-
-        string hash = HashPassword(password, salt);
-
-        User user = new User
-        {
-            FullName = fullName,
-            Email = email,
-            PasswordHash = hash,
-            PasswordSalt = Convert.ToBase64String(salt)
-        };
-
-        Users.Add(user);
-        SaveUsers();
-
-        Console.WriteLine("\nAccount created successfully!");
-        Console.WriteLine("Now please log in.\n");
-
-        Login();
     }
 
     // LOG IN

@@ -105,7 +105,8 @@ public class ShopService
         string selectedProduct = AnsiConsole.Prompt(
             new SelectionPrompt<string>()
                 .Title("Select a product to remove")
-                .AddChoices(productChoices));
+                .AddChoices(CenteredChoices(productChoices)))
+            .Trim();
 
         Console.Clear();
 
@@ -137,10 +138,11 @@ public class ShopService
 
     public void AddToCart(User user, Product product)
     {
-        int quantity = AnsiConsole.Prompt(
-            new SelectionPrompt<int>()
+        int quantity = int.Parse(AnsiConsole.Prompt(
+            new SelectionPrompt<string>()
                 .Title($"How many [yellow]{product.Name}[/] would you like?")
-                .AddChoices(Enumerable.Range(1, 10)));
+                .AddChoices(CenteredChoices(Enumerable.Range(1, 10).Select(number => number.ToString()))))
+            .Trim());
 
         Console.Clear();
 
@@ -186,5 +188,14 @@ public class ShopService
         AnsiConsole.Write(new Align(
             new Text($"TOTAL: {total:F2} GEL"),
             HorizontalAlignment.Center));
+    }
+
+    static IEnumerable<string> CenteredChoices(IEnumerable<string> choices)
+    {
+        var choiceList = choices.ToList();
+        int longestChoice = choiceList.Max(choice => choice.Length);
+        int leftPadding = Math.Max(0, (Console.WindowWidth - longestChoice) / 2);
+
+        return choiceList.Select(choice => new string(' ', leftPadding) + choice);
     }
 }

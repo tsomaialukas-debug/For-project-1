@@ -21,8 +21,9 @@ class Program
                 ShowWelcomeHeading("OUR SHOP");
                 string guestChoice = AnsiConsole.Prompt(
                     new SelectionPrompt<string>()
-                        .Title("[bold]Choose an option[/]")
-                        .AddChoices("Shop", "Login", "Register", "More Information", "Exit"));
+                        .Title(" ")
+                        .AddChoices(CenteredChoices("Shop", "Login", "Register", "More Information", "Exit")))
+                    .Trim();
 
                 Console.Clear();
 
@@ -59,7 +60,8 @@ class Program
                 string userChoice = AnsiConsole.Prompt(
                     new SelectionPrompt<string>()
                         .Title("[bold]Welcome back[/]")
-                        .AddChoices("Shop", "Cart", "Profile", "More Information", "Log Out", "Exit"));
+                        .AddChoices(CenteredChoices("Shop", "Cart", "Profile", "More Information", "Log Out", "Exit")))
+                    .Trim();
 
                 Console.Clear();
 
@@ -109,7 +111,8 @@ class Program
         string category = AnsiConsole.Prompt(
             new SelectionPrompt<string>()
                 .Title("Select a category")
-                .AddChoices(categories.Append("Back")));
+                .AddChoices(CenteredChoices(categories.Append("Back"))))
+            .Trim();
 
         Console.Clear();
 
@@ -128,7 +131,8 @@ class Program
         string selectedProduct = AnsiConsole.Prompt(
             new SelectionPrompt<string>()
                 .Title($"Select a product from [yellow]{category}[/]")
-                .AddChoices(productChoices.Keys));
+                .AddChoices(CenteredChoices(productChoices.Keys)))
+            .Trim();
 
         Console.Clear();
 
@@ -160,7 +164,8 @@ class Program
         string choice = AnsiConsole.Prompt(
             new SelectionPrompt<string>()
                 .Title("Administrator options")
-                .AddChoices("View Users", "View Products", "Add Product", "Remove Product", "Log Out"));
+                .AddChoices(CenteredChoices("View Users", "View Products", "Add Product", "Remove Product", "Log Out")))
+            .Trim();
 
         Console.Clear();
 
@@ -240,7 +245,8 @@ class Program
         string loginType = AnsiConsole.Prompt(
             new SelectionPrompt<string>()
                 .Title("Select login type")
-                .AddChoices("Customer Login", "Admin Login", "Back"));
+                .AddChoices(CenteredChoices("Customer Login", "Admin Login", "Back")))
+            .Trim();
 
         Console.Clear();
 
@@ -272,8 +278,9 @@ class Program
 
         string choice = AnsiConsole.Prompt(
             new SelectionPrompt<string>()
-                .Title("Choose an option")
-                .AddChoices("Back", "Exit"));
+                .Title(" ")
+                .AddChoices(CenteredChoices("Back", "Exit")))
+            .Trim();
 
         Console.Clear();
         return choice == "Exit";
@@ -294,5 +301,19 @@ class Program
             new Align(
                 new FigletText(text).Color(Color.Yellow),
                 HorizontalAlignment.Center));
+    }
+
+    static IEnumerable<string> CenteredChoices(params string[] choices)
+    {
+        return CenteredChoices((IEnumerable<string>)choices);
+    }
+
+    static IEnumerable<string> CenteredChoices(IEnumerable<string> choices)
+    {
+        var choiceList = choices.ToList();
+        int longestChoice = choiceList.Max(choice => choice.Length);
+        int leftPadding = Math.Max(0, (Console.WindowWidth - longestChoice) / 2);
+
+        return choiceList.Select(choice => new string(' ', leftPadding) + choice);
     }
 }
