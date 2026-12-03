@@ -12,11 +12,16 @@ class Program
     {
         while (true)
         {
-            if (account.CurrentUser == null)
+            if (account.IsAdmin)
             {
+                OpenAdminPanel();
+            }
+            else if (account.CurrentUser == null)
+            {
+                ShowWelcomeHeading("OUR SHOP");
                 string guestChoice = AnsiConsole.Prompt(
                     new SelectionPrompt<string>()
-                        .Title("[bold]WELCOME TO OUR SHOP[/]")
+                        .Title("[bold]Choose an option[/]")
                         .AddChoices("Shop", "Login", "Register", "More Information", "Exit"));
 
                 Console.Clear();
@@ -28,7 +33,7 @@ class Program
                         break;
 
                     case "Login":
-                        account.Login();
+                        OpenLogin();
                         break;
 
                     case "Register":
@@ -50,9 +55,10 @@ class Program
             }
             else
             {
+                ShowWelcomeHeading("OUR SHOP");
                 string userChoice = AnsiConsole.Prompt(
                     new SelectionPrompt<string>()
-                        .Title("[bold]WELCOME BACK TO OUR SHOP[/]")
+                        .Title("[bold]Welcome back[/]")
                         .AddChoices("Shop", "Cart", "Profile", "More Information", "Log Out", "Exit"));
 
                 Console.Clear();
@@ -99,14 +105,18 @@ class Program
             .ToList();
 
         Console.Clear();
+        ShowWelcomeHeading("SHOP");
         string category = AnsiConsole.Prompt(
             new SelectionPrompt<string>()
                 .Title("Select a category")
                 .AddChoices(categories.Append("Back")));
 
+        Console.Clear();
+
         if (category == "Back")
             return;
 
+        ShowWelcomeHeading(category);
         var products = shop.Products
             .Where(product => product.Category == category)
             .ToList();
@@ -119,6 +129,8 @@ class Program
             new SelectionPrompt<string>()
                 .Title($"Select a product from [yellow]{category}[/]")
                 .AddChoices(productChoices.Keys));
+
+        Console.Clear();
 
         Product? product = productChoices[selectedProduct];
 
@@ -137,26 +149,125 @@ class Program
         shop.AddToCart(account.CurrentUser, product);
     }
 
+    static void OpenAdminPanel()
+    {
+        Console.Clear();
+        AnsiConsole.Write(
+            new Align(
+                new FigletText("ADMIN PANEL").Color(Color.Cyan),
+                HorizontalAlignment.Center));
+
+        string choice = AnsiConsole.Prompt(
+            new SelectionPrompt<string>()
+                .Title("Administrator options")
+                .AddChoices("View Users", "View Products", "Add Product", "Remove Product", "Log Out"));
+
+        Console.Clear();
+
+        switch (choice)
+        {
+            case "View Users":
+                ShowUsers();
+                break;
+
+            case "View Products":
+                shop.ShowAllProducts();
+                break;
+
+            case "Add Product":
+                shop.AddProduct();
+                break;
+
+            case "Remove Product":
+                shop.RemoveProduct();
+                break;
+
+            case "Log Out":
+                account.Logout();
+                break;
+        }
+
+        if (account.IsAdmin)
+        {
+            AnsiConsole.MarkupLine("\n[grey]Press any key to return to the admin panel.[/]");
+            Console.ReadKey(true);
+        }
+    }
+
+    static void ShowUsers()
+    {
+        var table = new Table().Border(TableBorder.Rounded);
+        table.AddColumn("Full name");
+        table.AddColumn("Email");
+        table.AddColumn("Cart items");
+
+        foreach (var user in account.Users)
+        {
+            table.AddRow(
+                user.FullName,
+                user.Email,
+                user.Cart.Sum(item => item.Quantity).ToString());
+        }
+
+        if (account.Users.Count == 0)
+        {
+            AnsiConsole.MarkupLine("[yellow]No registered users yet.[/]");
+        }
+        else
+        {
+            AnsiConsole.Write(table);
+        }
+    }
+
     static void OpenProfile()
     {
         if (account.CurrentUser == null)
             return;
 
-        Console.WriteLine("\n--- PROFILE ---");
-        Console.WriteLine($"Name: {account.CurrentUser.FullName}");
-        Console.WriteLine($"Email: {account.CurrentUser.Email}");
-        Console.WriteLine($"Cart items: {account.CurrentUser.Cart.Sum(item => item.Quantity)}");
+        Console.Clear();
+        ShowWelcomeHeading("PROFILE");
+        var profile = new Panel(
+            $"Name: {account.CurrentUser.FullName}\n" +
+            $"Email: {account.CurrentUser.Email}\n" +
+            $"Cart items: {account.CurrentUser.Cart.Sum(item => item.Quantity)}")
+            .Header("Your profile")
+            .Border(BoxBorder.Rounded);
+        AnsiConsole.Write(new Align(profile, HorizontalAlignment.Center));
+    }
+
+    static void OpenLogin()
+    {
+        string loginType = AnsiConsole.Prompt(
+            new SelectionPrompt<string>()
+                .Title("Select login type")
+                .AddChoices("Customer Login", "Admin Login", "Back"));
+
+        Console.Clear();
+
+        switch (loginType)
+        {
+            case "Customer Login":
+                account.Login();
+                break;
+
+            case "Admin Login":
+                account.AdminLogin();
+                break;
+        }
     }
 
     static bool ShowMoreInformation()
     {
         Console.Clear();
-        AnsiConsole.MarkupLine("[bold yellow]MORE INFORMATION[/]");
-        AnsiConsole.MarkupLine("[bold]Where are we?[/]");
-        AnsiConsole.MarkupLine("Country: Georgia");
-        AnsiConsole.MarkupLine("City: Tbilisi");
-        AnsiConsole.MarkupLine("Street: Rustaveli Avenue");
-        AnsiConsole.MarkupLine("Road: 12");
+        ShowWelcomeHeading("INFORMATION");
+        var location = new Panel(
+            "Country: Georgia\n" +
+            "City: Tbilisi\n" +
+            "Street: Rustaveli Avenue\n" +
+            "Road: 12")
+            .Header("Where are we?")
+            .Border(BoxBorder.Rounded);
+        AnsiConsole.Write(new Align(location, HorizontalAlignment.Center));
         AnsiConsole.WriteLine();
 
         string choice = AnsiConsole.Prompt(
@@ -170,6 +281,18 @@ class Program
 
     static void SayGoodbye()
     {
-        Console.WriteLine("Bye and have a great day!");
+        Console.Clear();
+        ShowWelcomeHeading("GOODBYE");
+        AnsiConsole.Write(new Align(
+            new Text("Bye and have a great day!"),
+            HorizontalAlignment.Center));
+    }
+
+    static void ShowWelcomeHeading(string text)
+    {
+        AnsiConsole.Write(
+            new Align(
+                new FigletText(text).Color(Color.Yellow),
+                HorizontalAlignment.Center));
     }
 }

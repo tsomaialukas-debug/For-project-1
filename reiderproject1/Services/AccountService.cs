@@ -13,6 +13,8 @@ public class AccountService
 
     public User? CurrentUser { get; private set; }
 
+    public bool IsAdmin { get; private set; }
+
     public AccountService()
     {
         dataFolder = Path.Combine(
@@ -23,6 +25,27 @@ public class AccountService
         Directory.CreateDirectory(dataFolder);
 
         LoadUsers();
+    }
+
+    public void AdminLogin()
+    {
+        Console.Write("Admin email: ");
+        string email = Console.ReadLine() ?? "";
+
+        Console.Write("Admin password: ");
+        string password = ReadPassword();
+
+        if (email.Equals("admincoll", StringComparison.OrdinalIgnoreCase) &&
+            password == "aiadmin")
+        {
+            IsAdmin = true;
+            CurrentUser = null;
+            Console.WriteLine("Administrator login successful!");
+        }
+        else
+        {
+            Console.WriteLine("Invalid administrator credentials!");
+        }
     }
 
     // SAVE USERS
@@ -178,6 +201,7 @@ public class AccountService
     public void Logout()
     {
         CurrentUser = null;
+        IsAdmin = false;
         Console.WriteLine("Logged out successfully!");
     }
 }
