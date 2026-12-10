@@ -1,6 +1,7 @@
 using reiderproject1.Models;
 using System.Security.Cryptography;
 using System.Text.Json;
+using Spectre.Console;
 
 namespace reiderproject1.Services;
 
@@ -88,6 +89,15 @@ public class AccountService
     {
         while (true)
         {
+            Console.Clear();
+            string registrationChoice = AnsiConsole.Prompt(
+                new SelectionPrompt<string>()
+                    .Title("Registration")
+                    .AddChoices("Continue", "Back"));
+
+            if (registrationChoice == "Back")
+                return;
+
             Console.Clear();
             Console.WriteLine("WARNING:");
             Console.WriteLine("- Name should have a minimum of 4 characters.");
@@ -238,6 +248,7 @@ public class AccountService
 
     public void Logout()
     {
+        SaveUsers();
         CurrentUser = null;
         IsAdmin = false;
         Console.WriteLine("Logged out successfully!");

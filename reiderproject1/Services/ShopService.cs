@@ -188,6 +188,24 @@ public class ShopService
         AnsiConsole.Write(new Align(
             new Text($"TOTAL: {total:F2} GEL"),
             HorizontalAlignment.Center));
+
+        string choice = AnsiConsole.Prompt(
+            new SelectionPrompt<string>()
+                .Title("What would you like to do?")
+                .AddChoices(CenteredChoices(new[] { "Cheak out", "Back" })))
+            .Trim();
+
+        if (choice == "Cheak out")
+        {
+            Console.Clear();
+            AnsiConsole.Write(new Align(
+                new Panel("This is the prototipe, we are sorry for that we didn't finished this cite.")
+                    .Header("Cheak out")
+                    .Border(BoxBorder.Rounded),
+                HorizontalAlignment.Center));
+            AnsiConsole.MarkupLine("\n[grey]Press any key to return.[/]");
+            Console.ReadKey(true);
+        }
     }
 
     static IEnumerable<string> CenteredChoices(IEnumerable<string> choices)
