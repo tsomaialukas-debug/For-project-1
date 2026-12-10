@@ -90,12 +90,18 @@ public class AccountService
         while (true)
         {
             Console.Clear();
-            string registrationChoice = AnsiConsole.Prompt(
-                new SelectionPrompt<string>()
-                    .Title("Registration")
-                    .AddChoices("Continue", "Back"));
+            AnsiConsole.MarkupLine(
+                "[yellow]Are you sure you want to create a new account?[/]");
+            AnsiConsole.MarkupLine(
+                "[yellow]Warning: if you already have an account, leave registration now, " +
+                "or you will need to create a new account.[/]\n");
 
-            if (registrationChoice == "Back")
+            string confirmation = AnsiConsole.Prompt(
+                new SelectionPrompt<string>()
+                    .Title("Continue with registration?")
+                    .AddChoices("Yes, create a new account", "No, go back"));
+
+            if (confirmation == "No, go back")
                 return;
 
             Console.Clear();
